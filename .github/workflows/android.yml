@@ -128,14 +128,14 @@ jobs:
           name: PrintCost3D.apk
           path: PrintCost3D.apk
 
-      - name: Release « latest » (push sur main)
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      - name: Release « latest » (push sur main ou branche de travail)
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/ccr-'))
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release delete latest --cleanup-tag --yes --repo "$GITHUB_REPOSITORY" || true
 
       - name: Publier la release (main)
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/ccr-'))
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
@@ -144,7 +144,7 @@ jobs:
           make_latest: true
           files: PrintCost3D.apk
           body: |
-            APK construit automatiquement depuis `main` (commit ${{ github.sha }}).
+            APK construit automatiquement depuis la branche `${{ github.ref_name }}` (commit ${{ github.sha }}).
 
             **Installer sur Android**
             1. Téléchargez `PrintCost3D.apk` ci-dessous depuis votre téléphone.
