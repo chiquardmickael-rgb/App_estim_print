@@ -1,9 +1,11 @@
 package com.printcost3d.ui.screens.editor
 
+import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.printcost3d.R
 import com.printcost3d.core.engine.PartFactory
 import com.printcost3d.core.engine.QuoteCalculator
 import com.printcost3d.core.engine.QuoteResult
@@ -30,6 +32,8 @@ import com.printcost3d.importer.ModelFormat
 import com.printcost3d.importer.ModelImporter
 import com.printcost3d.importer.PendingImport
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.File
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -46,6 +50,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 data class ImportProgress(val fileName: String, val progress: Float)
 
@@ -83,7 +88,8 @@ class EditorViewModel @Inject constructor(
     private val settingsRepo: SettingsRepository,
     private val importer: ModelImporter,
     private val exporter: Exporter,
-    private val pendingImport: PendingImport
+    private val pendingImport: PendingImport,
+    @ApplicationContext private val appContext: Context
 ) : ViewModel() {
 
     /** 0 = nouveau projet, -1 = calcul rapide. */
@@ -327,7 +333,22 @@ class EditorViewModel @Inject constructor(
     // ------------------------------------------------------------------ Import
 
     /** Modèle d'exemple embarqué, pour essayer l'application sans fichier. */
-    fun importSample(packageName: String) = importUri(Uri.parse("android.resource://$packageName/raw/sample_vase"), "Vase exemple.stl")
+    fun importSample() {
+        viewModelScope.launch {
+            // Copie du modèle embarqué vers le cache : l'import passe ensuite par le chemin habituel.
+            val file = runCatching {
+                withContext(Dispatchers.IO) {
+                    File(appContext.cacheDir, "sample_vase.stl").also { f ->
+                        appContext.resources.openRawResource(R.raw.sample_vase).use { inp -> f.outputStream().use { inp.copyTo(it) } }
+                    }
+                }
+            }.getOrElse {
+                _messages.emit(EditorMessage.Text("Modèle d'exemple indisponible : ${it.message}"))
+                return@launch
+            }
+            importUri(Uri.fromFile(file), "Vase exemple.stl")
+        }
+    }
 
     fun importUri(uri: Uri, displayName: String? = null) {
         importJob?.cancel()
