@@ -47,8 +47,9 @@ class ModelImporter @Inject constructor(
 ) {
     private val modelsDir: File get() = File(context.filesDir, "models").apply { mkdirs() }
 
-    suspend fun import(uri: Uri, onProgress: (Float) -> Unit): ImportedModel = withContext(Dispatchers.IO) {
-        val (name, declaredSize) = queryNameAndSize(uri)
+    suspend fun import(uri: Uri, displayName: String? = null, onProgress: (Float) -> Unit): ImportedModel = withContext(Dispatchers.IO) {
+        val (queriedName, declaredSize) = queryNameAndSize(uri)
+        val name = displayName ?: queriedName
         val resolver = context.contentResolver
         val tmp = File(modelsDir, "${UUID.randomUUID()}.tmp")
         try {

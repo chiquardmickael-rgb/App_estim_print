@@ -326,12 +326,15 @@ class EditorViewModel @Inject constructor(
 
     // ------------------------------------------------------------------ Import
 
-    fun importUri(uri: Uri) {
+    /** Modèle d'exemple embarqué, pour essayer l'application sans fichier. */
+    fun importSample(packageName: String) = importUri(Uri.parse("android.resource://$packageName/raw/sample_vase"), "Vase exemple.stl")
+
+    fun importUri(uri: Uri, displayName: String? = null) {
         importJob?.cancel()
         importJob = viewModelScope.launch {
             transient.update { it.copy(importing = ImportProgress("", 0f), importWarnings = emptyList(), importInfo = null) }
             try {
-                val model = importer.import(uri) { f ->
+                val model = importer.import(uri, displayName) { f ->
                     transient.update { it.copy(importing = ImportProgress(it.importing?.fileName ?: "", f)) }
                 }
                 applyImport(model)

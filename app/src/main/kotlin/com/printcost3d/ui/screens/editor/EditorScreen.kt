@@ -194,7 +194,7 @@ fun EditorScreen(
 }
 
 @Composable
-private fun ImportCard(importing: ImportProgress?, quick: Boolean, onImport: () -> Unit, onManual: () -> Unit, onCancel: () -> Unit) {
+private fun ImportCard(importing: ImportProgress?, quick: Boolean, onImport: () -> Unit, onManual: () -> Unit, onCancel: () -> Unit, onSample: () -> Unit) {
     val holo = LocalHolo.current
     GlassCard(Modifier.fillMaxWidth().parallaxTilt(), glow = quick, strong = false) {
         if (quick) {
@@ -217,6 +217,13 @@ private fun ImportCard(importing: ImportProgress?, quick: Boolean, onImport: () 
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             NeonButton(stringResource(R.string.action_import), onClick = onImport, icon = Icons.Filled.ViewInAr, modifier = Modifier.weight(1.3f), enabled = importing == null)
             if (quick) NeonButton(stringResource(R.string.action_manual), onClick = onManual, icon = Icons.Filled.Edit, filled = false, modifier = Modifier.weight(1f))
+        }
+        if (quick && importing == null) {
+            TextButton(onClick = onSample, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                Icon(Icons.Filled.AutoAwesome, null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(R.string.action_try_sample))
+            }
         }
     }
 }

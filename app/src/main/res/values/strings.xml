@@ -28,6 +28,7 @@
     <string name="action_save_project">Enregistrer dans les projets</string>
     <string name="action_select_part">Afficher cette pièce</string>
     <string name="action_share_image">Partager en image</string>
+    <string name="action_try_sample">Essayer avec un modèle d\'exemple</string>
     <string name="action_share_text">Partager en texte</string>
     <string name="action_to_manual">Passer en saisie manuelle</string>
     <string name="add_consumable">Ajouter un consommable</string>
