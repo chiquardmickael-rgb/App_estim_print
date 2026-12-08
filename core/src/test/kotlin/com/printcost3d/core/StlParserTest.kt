@@ -3,11 +3,11 @@ package com.printcost3d.core
 import com.printcost3d.core.mesh.MeshAnalyzer
 import com.printcost3d.core.mesh.MeshParseException
 import com.printcost3d.core.mesh.StlParser
+import java.io.ByteArrayInputStream
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.ByteArrayInputStream
 
 class StlParserTest {
 

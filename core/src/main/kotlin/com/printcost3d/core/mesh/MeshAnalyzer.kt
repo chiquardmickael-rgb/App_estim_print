@@ -87,7 +87,7 @@ object MeshAnalyzer {
             sizeZ = if (n > 0) maxZ - minZ else 0.0,
             triangleCount = n,
             closed = if (boundary < 0) null else boundary == 0,
-            boundaryEdges = boundary.coerceAtLeast(0),
+            boundaryEdges = boundary.coerceAtLeast(0)
         )
     }
 

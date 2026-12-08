@@ -30,7 +30,7 @@ class CostEngineTest {
         purchasePrice = 500.0,
         lifetimeHours = 5000.0,
         maintenance = listOf(MaintenanceItem("Buse", 10.0, 100.0)),
-        purgePerChangeG = 1.0,
+        purgePerChangeG = 1.0
     )
     private val pla = Filament(id = 7, brand = "B", name = "PLA", type = FilamentType.PLA, spoolPrice = 20.0, spoolWeightG = 1000.0)
 
@@ -42,8 +42,8 @@ class CostEngineTest {
         consumables = listOf(
             ConsumableItem("Colle", 0.10, perUnit = true),
             ConsumableItem("Forfait", 1.0, perUnit = false),
-            ConsumableItem("Désactivé", 99.0, perUnit = true, enabled = false),
-        ),
+            ConsumableItem("Désactivé", 99.0, perUnit = true, enabled = false)
+        )
     )
 
     private val part = Part(
@@ -52,11 +52,10 @@ class CostEngineTest {
         quantity = 2,
         printerId = 1,
         filamentLines = listOf(FilamentLine(7, 50.0)),
-        printMinutes = 120.0,
+        printMinutes = 120.0
     )
 
-    private fun compute(s: CostSettings = settings, p: Part = part) =
-        CostEngine(s).computeProject(Project(name = "T", parts = listOf(p)), mapOf(1L to printer), mapOf(7L to pla))
+    private fun compute(s: CostSettings = settings, p: Part = part) = CostEngine(s).computeProject(Project(name = "T", parts = listOf(p)), mapOf(1L to printer), mapOf(7L to pla))
 
     @Test
     fun `every cost category is computed`() {
@@ -98,9 +97,9 @@ class CostEngineTest {
                 accessoryEnabled = true,
                 accessoryPowerW = 50.0,
                 includeSubscription = true,
-                subscriptionMonthly = 10.0,
+                subscriptionMonthly = 10.0
             ),
-            monthlyPrintHours = 100.0,
+            monthlyPrintHours = 100.0
         )
         val r = CostEngine(s).computeProject(Project(name = "T", parts = listOf(part)), mapOf(1L to p), mapOf(7L to pla))
         val kwh = (0.05 + 0.2 + 0.1) * 2 // préchauffe + impression + accessoire, × 2 exemplaires
@@ -118,7 +117,7 @@ class CostEngineTest {
     fun `packaging, shipping and fixed costs`() {
         val s = settings.copy(
             packaging = PackagingSettings(enabled = true, boxCost = 1.0, fillingCost = 0.5, labelCost = 0.5, shippingEnabled = true, shippingCost = 5.0),
-            fixedCosts = FixedCostSettings(enabled = true, monthlyRent = 100.0, monthlySoftware = 50.0, monthlyInsurance = 50.0, monthlyPrintHours = 200.0),
+            fixedCosts = FixedCostSettings(enabled = true, monthlyRent = 100.0, monthlySoftware = 50.0, monthlyInsurance = 50.0, monthlyPrintHours = 200.0)
         )
         val r = compute(s)
         assertEquals(7.0, r.amounts[CostCategory.PACKAGING]!!, 1e-9)

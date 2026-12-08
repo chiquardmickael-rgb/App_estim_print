@@ -1,0 +1,167 @@
+name: Android CI
+
+on:
+  push:
+    branches: [main, "ccr-*", "claude/**"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GRADLE_OPTS: -Dorg.gradle.daemon=false
+
+jobs:
+  build:
+    name: Lint, tests et APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: SDK Android
+        uses: android-actions/setup-android@v3
+
+      - name: Cache Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Version
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "VERSION_NAME=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+          else
+            echo "VERSION_NAME=1.0.${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
+          fi
+          echo "VERSION_CODE=$((100 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
+
+      # Clé de repli : générée une seule fois puis conservée dans le cache GitHub,
+      # pour que les mises à jour de l'APK restent installables par-dessus l'ancienne version.
+      - name: Clé de signature de repli (cache)
+        uses: actions/cache@v4
+        with:
+          path: ~/.printcost-signing
+          key: printcost-fallback-keystore-v1
+
+      - name: Préparer la signature
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ]; then
+            echo "Signature avec la clé fournie dans les secrets GitHub."
+            echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+            {
+              echo "SIGNING_STORE_FILE=$RUNNER_TEMP/release.jks"
+              echo "SIGNING_STORE_PASSWORD=$KEYSTORE_PASSWORD"
+              echo "SIGNING_KEY_ALIAS=$KEY_ALIAS"
+              echo "SIGNING_KEY_PASSWORD=${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
+              echo "SIGNING_KIND=secrets"
+            } >> "$GITHUB_ENV"
+          else
+            echo "Secrets absents : signature avec la clé de repli."
+            DIR="$HOME/.printcost-signing"
+            mkdir -p "$DIR"
+            if [ ! -f "$DIR/fallback.jks" ]; then
+              keytool -genkeypair -v -keystore "$DIR/fallback.jks" -alias printcost \
+                -keyalg RSA -keysize 2048 -validity 10000 \
+                -storepass printcost-fallback -keypass printcost-fallback \
+                -dname "CN=PrintCost 3D, OU=Fallback, O=PrintCost 3D, C=FR"
+            fi
+            {
+              echo "SIGNING_STORE_FILE=$DIR/fallback.jks"
+              echo "SIGNING_STORE_PASSWORD=printcost-fallback"
+              echo "SIGNING_KEY_ALIAS=printcost"
+              echo "SIGNING_KEY_PASSWORD=printcost-fallback"
+              echo "SIGNING_KIND=fallback"
+            } >> "$GITHUB_ENV"
+          fi
+
+      - name: ktlint
+        run: ./gradlew ktlintCheck --stacktrace
+
+      - name: Tests unitaires
+        run: ./gradlew :core:test :app:testDebugUnitTest --stacktrace
+
+      - name: Lint Android
+        run: ./gradlew :app:lintDebug --stacktrace
+
+      - name: APK release signé
+        run: ./gradlew :app:assembleRelease --stacktrace
+
+      - name: Vérifier la signature
+        run: |
+          APK=$(ls app/build/outputs/apk/release/*.apk | head -n 1)
+          cp "$APK" PrintCost3D.apk
+          "$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)/apksigner verify --print-certs PrintCost3D.apk | head -n 5
+          ls -la PrintCost3D.apk
+
+      - name: Rapports en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapports
+          path: |
+            app/build/reports/
+            core/build/reports/
+          if-no-files-found: ignore
+
+      - name: Publier l'artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PrintCost3D.apk
+          path: PrintCost3D.apk
+
+      - name: Release « latest » (push sur main)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release delete latest --cleanup-tag --yes --repo "$GITHUB_REPOSITORY" || true
+
+      - name: Publier la release (main)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          target_commitish: ${{ github.sha }}
+          name: PrintCost 3D — dernière version (${{ env.VERSION_NAME }})
+          make_latest: true
+          files: PrintCost3D.apk
+          body: |
+            APK construit automatiquement depuis `main` (commit ${{ github.sha }}).
+
+            **Installer sur Android**
+            1. Téléchargez `PrintCost3D.apk` ci-dessous depuis votre téléphone.
+            2. Ouvrez le fichier ; si Android le demande, autorisez « Installer des applis inconnues » pour votre navigateur ou votre gestionnaire de fichiers.
+            3. Touchez « Installer ».
+
+            Signature : ${{ env.SIGNING_KIND }}.
+
+      - name: Publier la release (tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: PrintCost 3D ${{ github.ref_name }}
+          make_latest: true
+          files: PrintCost3D.apk
+          body: |
+            **Installer sur Android**
+            1. Téléchargez `PrintCost3D.apk` ci-dessous depuis votre téléphone.
+            2. Ouvrez le fichier ; si Android le demande, autorisez « Installer des applis inconnues » pour votre navigateur ou votre gestionnaire de fichiers.
+            3. Touchez « Installer ».
+
+            Signature : ${{ env.SIGNING_KIND }}.

@@ -29,7 +29,7 @@ class MeshObject(
     val name: String,
     val mesh: Mesh,
     val quantity: Int,
-    val info: MeshInfo,
+    val info: MeshInfo
 )
 
 /** Erreur lisible remontée à l'utilisateur pour un fichier illisible ou corrompu. */

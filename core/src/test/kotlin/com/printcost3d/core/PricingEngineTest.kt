@@ -17,16 +17,15 @@ import org.junit.Test
 
 class PricingEngineTest {
 
-    private fun breakdown(total: Double = 10.0, labor: Double = 2.0, laborHours: Double = 0.1, printHours: Double = 2.0, qty: Int = 1) =
-        CostBreakdown(
-            parts = emptyList(),
-            amounts = CostCategory.entries.associateWith { 0.0 } + mapOf(CostCategory.FILAMENT to total - labor, CostCategory.LABOR to labor),
-            totalQuantity = qty,
-            printHours = printHours,
-            filamentGrams = 0.0,
-            laborHours = laborHours,
-            energyKwh = 0.0,
-        )
+    private fun breakdown(total: Double = 10.0, labor: Double = 2.0, laborHours: Double = 0.1, printHours: Double = 2.0, qty: Int = 1) = CostBreakdown(
+        parts = emptyList(),
+        amounts = CostCategory.entries.associateWith { 0.0 } + mapOf(CostCategory.FILAMENT to total - labor, CostCategory.LABOR to labor),
+        totalQuantity = qty,
+        printHours = printHours,
+        filamentGrams = 0.0,
+        laborHours = laborHours,
+        energyKwh = 0.0
+    )
 
     @Test
     fun `cost plus markup without fees`() {
@@ -57,7 +56,7 @@ class PricingEngineTest {
             payments = listOf(FeeProfile("paypal", "PayPal", 2.9, 0.35)),
             selectedPaymentId = "paypal",
             fiscalStatus = FiscalStatus.MICRO_ENTREPRENEUR,
-            urssafPct = 12.3,
+            urssafPct = 12.3
         )
         val r = PricingEngine(s).price(breakdown()).recommended
         assertEquals(4.0, r.netProfit, 0.01)
@@ -116,7 +115,7 @@ class PricingEngineTest {
     fun `impossible fees are reported`() {
         val s = PricingSettings(
             platforms = listOf(FeeProfile("x", "X", 100.0, 0.0)),
-            selectedPlatformId = "x",
+            selectedPlatformId = "x"
         )
         assertFalse(PricingEngine(s).price(breakdown()).recommended.feasible)
     }

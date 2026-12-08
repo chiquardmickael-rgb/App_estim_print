@@ -18,7 +18,7 @@ enum class FilamentType(val label: String, val defaultDensity: Double, val defau
     PC("PC", 1.20, 12.0),
     PVA("PVA", 1.23, 10.0),
     HIPS("HIPS", 1.04, 8.0),
-    OTHER("Autre", 1.24, 8.0),
+    OTHER("Autre", 1.24, 8.0)
     ;
 
     companion object {
@@ -61,7 +61,7 @@ data class Filament(
     /** Stock restant (g), optionnel. */
     val stockRemainingG: Double? = null,
     /** Taux d'échec spécifique (%) ; null = valeur par défaut du matériau. */
-    val failureRatePct: Double? = null,
+    val failureRatePct: Double? = null
 ) {
     val pricePerGram: Double get() = if (spoolWeightG > 0) spoolPrice / spoolWeightG else 0.0
     val effectiveFailureRatePct: Double get() = failureRatePct ?: type.defaultFailureRatePct

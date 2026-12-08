@@ -15,7 +15,7 @@ data class ElectricitySettings(
     val subscriptionMonthly: Double = 15.0,
     /** Chambre chauffée / sécheur de filament actif pendant l'impression. */
     val accessoryEnabled: Boolean = false,
-    val accessoryPowerW: Double = 50.0,
+    val accessoryPowerW: Double = 50.0
 ) {
     val effectivePricePerKwh: Double
         get() = if (useOffPeak) {
@@ -39,7 +39,7 @@ data class LaborMinutes(
     /** Assemblage (par exemplaire). */
     val assembly: Double = 0.0,
     /** Modélisation / design (une fois par pièce, si activé). */
-    val design: Double = 0.0,
+    val design: Double = 0.0
 )
 
 @Serializable
@@ -48,7 +48,7 @@ data class ConsumableItem(
     val cost: Double,
     /** true : coût par exemplaire imprimé ; false : forfait par projet. */
     val perUnit: Boolean = true,
-    val enabled: Boolean = true,
+    val enabled: Boolean = true
 )
 
 @Serializable
@@ -58,7 +58,7 @@ data class PackagingSettings(
     val fillingCost: Double = 0.20,
     val labelCost: Double = 0.10,
     val shippingEnabled: Boolean = false,
-    val shippingCost: Double = 4.99,
+    val shippingCost: Double = 4.99
 ) {
     val packagingTotal: Double get() = if (enabled) boxCost + fillingCost + labelCost else 0.0
     val shippingTotal: Double get() = if (shippingEnabled) shippingCost else 0.0
@@ -72,7 +72,7 @@ data class FixedCostSettings(
     val monthlyInsurance: Double = 0.0,
     val monthlyOther: Double = 0.0,
     /** Heures d'impression par mois sur lesquelles répartir les frais fixes. */
-    val monthlyPrintHours: Double = 100.0,
+    val monthlyPrintHours: Double = 100.0
 ) {
     val monthlyTotal: Double get() = monthlyRent + monthlySoftware + monthlyInsurance + monthlyOther
     val perPrintHour: Double get() = if (enabled && monthlyPrintHours > 0) monthlyTotal / monthlyPrintHours else 0.0
@@ -93,7 +93,7 @@ data class CostSettings(
     val packaging: PackagingSettings = PackagingSettings(),
     val fixedCosts: FixedCostSettings = FixedCostSettings(),
     /** Heures d'impression par mois (sert aussi à répartir l'abonnement électrique). */
-    val monthlyPrintHours: Double = 100.0,
+    val monthlyPrintHours: Double = 100.0
 ) {
     companion object {
         val DEFAULT_CONSUMABLES = listOf(
@@ -102,7 +102,7 @@ data class CostSettings(
             ConsumableItem("Papier de verre", 0.10, perUnit = true, enabled = false),
             ConsumableItem("Inserts filetés", 0.40, perUnit = true, enabled = false),
             ConsumableItem("Aimants", 0.30, perUnit = true, enabled = false),
-            ConsumableItem("Peinture / apprêt", 1.50, perUnit = true, enabled = false),
+            ConsumableItem("Peinture / apprêt", 1.50, perUnit = true, enabled = false)
         )
     }
 }
@@ -116,7 +116,7 @@ enum class MarginType {
     MARKUP,
 
     /** Marge cible sur le prix : prix = coût / (1 − marge). */
-    TARGET_MARGIN,
+    TARGET_MARGIN
 }
 
 @Serializable
@@ -130,7 +130,7 @@ data class FeeProfile(
     val id: String,
     val name: String,
     val percentFee: Double = 0.0,
-    val fixedFee: Double = 0.0,
+    val fixedFee: Double = 0.0
 )
 
 @Serializable
@@ -155,7 +155,7 @@ data class PricingSettings(
     /** TVA (%) ; affichage HT/TTC seulement si > 0. */
     val vatPct: Double = 0.0,
     val rounding: RoundingMode = RoundingMode.NONE,
-    val quantityTiers: List<QuantityTier> = DEFAULT_TIERS,
+    val quantityTiers: List<QuantityTier> = DEFAULT_TIERS
 ) {
     val platform: FeeProfile get() = platforms.firstOrNull { it.id == selectedPlatformId } ?: DEFAULT_PLATFORMS.first()
     val payment: FeeProfile get() = payments.firstOrNull { it.id == selectedPaymentId } ?: DEFAULT_PAYMENTS.first()
@@ -171,18 +171,18 @@ data class PricingSettings(
             FeeProfile("direct", "Vente directe", 0.0, 0.0),
             FeeProfile("etsy", "Etsy", 10.5, 0.49),
             FeeProfile("vinted", "Vinted", 0.0, 0.0),
-            FeeProfile("leboncoin", "Leboncoin", 0.0, 0.0),
+            FeeProfile("leboncoin", "Leboncoin", 0.0, 0.0)
         )
         val DEFAULT_PAYMENTS = listOf(
             FeeProfile("none", "Espèces / virement", 0.0, 0.0),
             FeeProfile("paypal", "PayPal", 2.9, 0.35),
-            FeeProfile("stripe", "Stripe / SumUp", 1.5, 0.25),
+            FeeProfile("stripe", "Stripe / SumUp", 1.5, 0.25)
         )
         val DEFAULT_TIERS = listOf(
             QuantityTier(1, 0.0),
             QuantityTier(5, 5.0),
             QuantityTier(10, 10.0),
-            QuantityTier(50, 20.0),
+            QuantityTier(50, 20.0)
         )
     }
 }

@@ -7,7 +7,7 @@ import kotlinx.serialization.Serializable
 data class MaintenanceItem(
     val name: String,
     val price: Double,
-    val lifetimeHours: Double,
+    val lifetimeHours: Double
 ) {
     val costPerHour: Double get() = if (lifetimeHours > 0) price / lifetimeHours else 0.0
 }
@@ -37,7 +37,7 @@ data class Printer(
     val multiMaterial: Boolean = false,
     /** Matière purgée à chaque changement de couleur (g). */
     val purgePerChangeG: Double = 1.0,
-    val enclosed: Boolean = false,
+    val enclosed: Boolean = false
 ) {
     val displayName: String get() = "$brand $model".trim()
 

@@ -11,14 +11,14 @@ data class FilamentLine(
     val filamentId: Long,
     /** Grammes par exemplaire. */
     val grams: Double,
-    val label: String = "",
+    val label: String = ""
 )
 
 @Serializable
 enum class SupportLevel(val label: String, val defaultExtraPct: Double) {
     NONE("Aucun", 0.0),
     LIGHT("Légers", 10.0),
-    HEAVY("Importants", 25.0),
+    HEAVY("Importants", 25.0)
 }
 
 @Serializable
@@ -36,7 +36,7 @@ data class SliceSettings(
     val supportExtraPct: Double = support.defaultExtraPct,
     val adhesion: AdhesionType = AdhesionType.SKIRT,
     /** Coefficient de correction du temps estimé. */
-    val timeCorrection: Double = 1.0,
+    val timeCorrection: Double = 1.0
 )
 
 @Serializable
@@ -50,7 +50,7 @@ data class MeshInfo(
     val sizeZ: Double,
     val triangleCount: Int,
     val closed: Boolean?,
-    val boundaryEdges: Int = 0,
+    val boundaryEdges: Int = 0
 )
 
 @Serializable
@@ -73,6 +73,12 @@ data class Part(
     val meshInfo: MeshInfo? = null,
     val sliceSettings: SliceSettings? = null,
     val sourceFileName: String? = null,
+    /** Copie locale du fichier 3D (aperçu), dans le stockage privé de l'app. */
+    val modelPath: String? = null,
+    /** Index de l'objet dans un 3MF multi-objets (null = tout le fichier). */
+    val modelObjectIndex: Int? = null,
+    /** Couleur d'aperçu (#RRGGBB). */
+    val previewColor: String? = null
 ) {
     val gramsPerUnit: Double get() = filamentLines.sumOf { it.grams }
 }
@@ -85,7 +91,7 @@ data class Project(
     val notes: String = "",
     val parts: List<Part>,
     val createdAt: Long = 0,
-    val updatedAt: Long = 0,
+    val updatedAt: Long = 0
 ) {
     val totalQuantity: Int get() = parts.sumOf { it.quantity.coerceAtLeast(0) }
 }

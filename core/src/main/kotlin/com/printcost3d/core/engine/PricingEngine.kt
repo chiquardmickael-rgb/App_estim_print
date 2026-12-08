@@ -4,9 +4,9 @@ import com.printcost3d.core.model.MarginType
 import com.printcost3d.core.model.PricingMode
 import com.printcost3d.core.model.PricingSettings
 import com.printcost3d.core.model.RoundingMode
-import kotlinx.serialization.Serializable
 import kotlin.math.ceil
 import kotlin.math.floor
+import kotlinx.serialization.Serializable
 
 @Serializable
 data class PriceDetail(
@@ -29,7 +29,7 @@ data class PriceDetail(
     val effectiveHourlyRate: Double,
     /** Bénéfice net par heure d'impression. */
     val profitPerPrintHour: Double,
-    val feasible: Boolean = true,
+    val feasible: Boolean = true
 )
 
 @Serializable
@@ -39,7 +39,7 @@ data class TierPrice(
     val unitPrice: Double,
     val totalPrice: Double,
     val unitProfit: Double,
-    val discountPct: Double,
+    val discountPct: Double
 )
 
 @Serializable
@@ -48,7 +48,7 @@ data class PricingResult(
     val floor: PriceDetail,
     val premium: PriceDetail,
     val perUnitPrice: Double,
-    val showVat: Boolean,
+    val showVat: Boolean
 )
 
 /**
@@ -129,7 +129,7 @@ class PricingEngine(private val settings: PricingSettings) {
             markupPct = if (cost > 0) profit / cost * 100.0 else 0.0,
             effectiveHourlyRate = if (workHours > 0) (profit + laborCost) / workHours else 0.0,
             profitPerPrintHour = if (printHours > 0) profit / printHours else 0.0,
-            feasible = feasible,
+            feasible = feasible
         )
     }
 
@@ -152,7 +152,7 @@ class PricingEngine(private val settings: PricingSettings) {
             floor = floorPrice,
             premium = premium,
             perUnitPrice = roundCents(recommended.priceTtc / qty),
-            showVat = settings.effectiveVatPct > 0,
+            showVat = settings.effectiveVatPct > 0
         )
     }
 
@@ -180,7 +180,7 @@ class PricingEngine(private val settings: PricingSettings) {
                 unitPrice = unitPrice,
                 totalPrice = roundCents(total),
                 unitProfit = d.netProfit / units,
-                discountPct = tier.discountPct,
+                discountPct = tier.discountPct
             )
         }
     }

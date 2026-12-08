@@ -9,7 +9,7 @@ data class WeightEstimate(
     val infillVolumeMm3: Double,
     val supportVolumeMm3: Double,
     val adhesionVolumeMm3: Double,
-    val density: Double,
+    val density: Double
 ) {
     val extrudedVolumeMm3: Double get() = shellVolumeMm3 + infillVolumeMm3 + supportVolumeMm3 + adhesionVolumeMm3
     val grams: Double get() = extrudedVolumeMm3 / 1000.0 * density

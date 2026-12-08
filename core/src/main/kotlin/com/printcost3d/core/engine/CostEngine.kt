@@ -18,7 +18,7 @@ enum class CostCategory(val label: String) {
     LABOR("Main-d'œuvre"),
     FAILURE("Taux d'échec"),
     PACKAGING("Emballage / expédition"),
-    FIXED("Frais fixes"),
+    FIXED("Frais fixes")
 }
 
 @Serializable
@@ -30,7 +30,7 @@ data class PartCost(
     val printHours: Double,
     val filamentGrams: Double,
     val laborHours: Double,
-    val energyKwh: Double,
+    val energyKwh: Double
 ) {
     val total: Double get() = amounts.values.sum()
     val perUnit: Double get() = if (quantity > 0) total / quantity else total
@@ -45,7 +45,7 @@ data class CostBreakdown(
     val filamentGrams: Double,
     val laborHours: Double,
     val energyKwh: Double,
-    val warnings: List<String> = emptyList(),
+    val warnings: List<String> = emptyList()
 ) {
     val total: Double get() = amounts.values.sum()
     val perUnit: Double get() = if (totalQuantity > 0) total / totalQuantity else total
@@ -68,7 +68,7 @@ class CostEngine(private val settings: CostSettings) {
         project: Project,
         printers: Map<Long, Printer>,
         filaments: Map<Long, Filament>,
-        quantityMultiplier: Int = 1,
+        quantityMultiplier: Int = 1
     ): CostBreakdown {
         val warnings = mutableListOf<String>()
         val partCosts = project.parts.map { part ->
@@ -94,7 +94,7 @@ class CostEngine(private val settings: CostSettings) {
             filamentGrams = partCosts.sumOf { it.filamentGrams },
             laborHours = partCosts.sumOf { it.laborHours },
             energyKwh = partCosts.sumOf { it.energyKwh },
-            warnings = warnings,
+            warnings = warnings
         )
     }
 
@@ -103,7 +103,7 @@ class CostEngine(private val settings: CostSettings) {
         printer: Printer,
         filaments: Map<Long, Filament>,
         quantityMultiplier: Int = 1,
-        warnings: MutableList<String> = mutableListOf(),
+        warnings: MutableList<String> = mutableListOf()
     ): PartCost {
         val qty = (part.quantity.coerceAtLeast(0) * quantityMultiplier.coerceAtLeast(1))
         val hoursPerUnit = (part.printMinutes.coerceAtLeast(0.0)) / 60.0
@@ -174,7 +174,7 @@ class CostEngine(private val settings: CostSettings) {
             CostCategory.LABOR to laborCost,
             CostCategory.FAILURE to failureCost,
             CostCategory.PACKAGING to 0.0,
-            CostCategory.FIXED to fixed,
+            CostCategory.FIXED to fixed
         )
         return PartCost(
             partId = part.id,
@@ -184,7 +184,7 @@ class CostEngine(private val settings: CostSettings) {
             printHours = hours,
             filamentGrams = totalGramsUnit * qty,
             laborHours = if (qty > 0) laborHours else 0.0,
-            energyKwh = energyKwh,
+            energyKwh = energyKwh
         )
     }
 

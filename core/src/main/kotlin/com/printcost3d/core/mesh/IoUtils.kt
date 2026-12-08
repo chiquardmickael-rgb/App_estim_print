@@ -7,7 +7,7 @@ import java.io.InputStream
 class CountingInputStream(
     input: InputStream,
     private val totalSize: Long,
-    private val listener: ProgressListener?,
+    private val listener: ProgressListener?
 ) : FilterInputStream(input) {
     var count: Long = 0
         private set

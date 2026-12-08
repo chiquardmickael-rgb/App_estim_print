@@ -27,7 +27,7 @@ object PartFactory {
         filament: Filament,
         slice: SliceSettings,
         source: PartSource,
-        fileName: String? = null,
+        fileName: String? = null
     ): Part {
         val estimate = Estimator.estimateWeight(info, slice, filament.density)
         val minutes = Estimator.estimateMinutes(estimate.extrudedVolumeMm3, printer.volumetricFlowMm3s, slice, info.sizeZ)
@@ -41,7 +41,7 @@ object PartFactory {
             printMinutes = round2(minutes),
             meshInfo = info,
             sliceSettings = slice,
-            sourceFileName = fileName,
+            sourceFileName = fileName
         )
     }
 
@@ -53,12 +53,11 @@ object PartFactory {
             printerId = printer.id,
             filamentLines = fresh.filamentLines,
             printMinutes = fresh.printMinutes,
-            sliceSettings = slice,
+            sliceSettings = slice
         )
     }
 
-    fun fromMeshObject(obj: MeshObject, printer: Printer, filament: Filament, slice: SliceSettings, source: PartSource, fileName: String?): Part =
-        fromMesh(obj.name, obj.info, obj.quantity, printer, filament, slice, source, fileName)
+    fun fromMeshObject(obj: MeshObject, printer: Printer, filament: Filament, slice: SliceSettings, source: PartSource, fileName: String?): Part = fromMesh(obj.name, obj.info, obj.quantity, printer, filament, slice, source, fileName)
 
     /** Pièce issue d'une plaque tranchée : poids et temps réels du slicer (prioritaires). */
     fun fromPlate(
@@ -66,7 +65,7 @@ object PartFactory {
         printer: Printer,
         resolveFilament: (SlicerFilament) -> Filament,
         fileName: String?,
-        meshInfo: MeshInfo? = null,
+        meshInfo: MeshInfo? = null
     ): Part {
         val lines = plate.filaments.map { sf ->
             val f = resolveFilament(sf)
@@ -82,7 +81,7 @@ object PartFactory {
             printMinutes = round2(plate.printSeconds / 60.0),
             colorChanges = 0,
             meshInfo = meshInfo,
-            sourceFileName = fileName,
+            sourceFileName = fileName
         )
     }
 

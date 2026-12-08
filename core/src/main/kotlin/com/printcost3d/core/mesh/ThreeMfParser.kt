@@ -1,5 +1,13 @@
 package com.printcost3d.core.mesh
 
+import java.io.BufferedReader
+import java.io.ByteArrayInputStream
+import java.io.InputStream
+import java.io.InputStreamReader
+import java.util.zip.ZipException
+import java.util.zip.ZipInputStream
+import javax.xml.parsers.DocumentBuilderFactory
+import javax.xml.parsers.SAXParserFactory
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -10,14 +18,6 @@ import org.xml.sax.Attributes
 import org.xml.sax.InputSource
 import org.xml.sax.SAXException
 import org.xml.sax.helpers.DefaultHandler
-import java.io.BufferedReader
-import java.io.ByteArrayInputStream
-import java.io.InputStream
-import java.io.InputStreamReader
-import java.util.zip.ZipException
-import java.util.zip.ZipInputStream
-import javax.xml.parsers.DocumentBuilderFactory
-import javax.xml.parsers.SAXParserFactory
 
 /** Filament consommé sur une plaque, d'après le slicer. */
 data class SlicerFilament(
@@ -25,7 +25,7 @@ data class SlicerFilament(
     val type: String,
     val colorHex: String?,
     val grams: Double,
-    val meters: Double,
+    val meters: Double
 )
 
 /** Plaque tranchée par un slicer : poids et temps réels. */
@@ -35,7 +35,7 @@ data class SlicerPlate(
     val printSeconds: Double,
     val weightG: Double,
     val filaments: List<SlicerFilament>,
-    val objectNames: List<String>,
+    val objectNames: List<String>
 )
 
 data class ThreeMfResult(
@@ -47,7 +47,7 @@ data class ThreeMfResult(
     val filamentColors: List<String>,
     val filamentDensities: List<Double>,
     val filamentCosts: List<Double>,
-    val warnings: List<String>,
+    val warnings: List<String>
 ) {
     val hasSlicerData: Boolean get() = plates.any { it.weightG > 0 || it.printSeconds > 0 }
 }
@@ -66,7 +66,7 @@ object ThreeMfParser {
         val name: String?,
         val vertices: FloatArray?,
         val triangles: IntArray?,
-        val components: List<ComponentRef>,
+        val components: List<ComponentRef>
     )
 
     private class ComponentRef(val objectId: String, val transform: DoubleArray, val path: String?)
@@ -142,7 +142,7 @@ object ThreeMfParser {
             filamentColors = projectSettings.colors,
             filamentDensities = projectSettings.densities,
             filamentCosts = projectSettings.costs,
-            warnings = warnings,
+            warnings = warnings
         )
     }
 
@@ -223,13 +223,13 @@ object ThreeMfParser {
                     ComponentRef(
                         objectId = attr(attributes, "objectid") ?: return,
                         transform = parseTransform(attr(attributes, "transform")),
-                        path = attr(attributes, "path")?.let { normalize(it).lowercase() },
-                    ),
+                        path = attr(attributes, "path")?.let { normalize(it).lowercase() }
+                    )
                 )
                 "item" -> build += BuildItem(
                     objectId = attr(attributes, "objectid") ?: return,
                     transform = parseTransform(attr(attributes, "transform")),
-                    path = attr(attributes, "path")?.let { normalize(it).lowercase() },
+                    path = attr(attributes, "path")?.let { normalize(it).lowercase() }
                 )
             }
         }
@@ -244,7 +244,7 @@ object ThreeMfParser {
                     name = currentName,
                     vertices = v?.toArray(),
                     triangles = t?.let { it.data.copyOf(it.size) },
-                    components = components.orEmpty(),
+                    components = components.orEmpty()
                 )
                 currentId = null
             }
@@ -266,8 +266,7 @@ object ThreeMfParser {
             return v
         }
 
-        private fun index(a: Attributes, name: String): Int =
-            attr(a, name)?.toIntOrNull() ?: throw MeshParseException("Triangle invalide dans le fichier 3MF.")
+        private fun index(a: Attributes, name: String): Int = attr(a, name)?.toIntOrNull() ?: throw MeshParseException("Triangle invalide dans le fichier 3MF.")
     }
 
     private fun unitToMm(unit: String?): Double = when (unit?.lowercase()) {
@@ -303,14 +302,13 @@ object ThreeMfParser {
         return r
     }
 
-    private fun determinant(m: DoubleArray): Double =
-        m[0] * (m[4] * m[8] - m[5] * m[7]) - m[1] * (m[3] * m[8] - m[5] * m[6]) + m[2] * (m[3] * m[7] - m[4] * m[6])
+    private fun determinant(m: DoubleArray): Double = m[0] * (m[4] * m[8] - m[5] * m[7]) - m[1] * (m[3] * m[8] - m[5] * m[6]) + m[2] * (m[3] * m[7] - m[4] * m[6])
 
     private fun buildObjects(
         root: ModelDoc,
         docs: Map<String, ModelDoc>,
         modelNames: Map<String, String>,
-        warnings: MutableList<String>,
+        warnings: MutableList<String>
     ): List<MeshObject> {
         data class Key(val objectId: String, val path: String?, val scale: Long)
         val grouped = LinkedHashMap<Key, Pair<BuildItem, Int>>()
@@ -346,7 +344,7 @@ object ThreeMfParser {
         docs: Map<String, ModelDoc>,
         root: ModelDoc,
         out: FloatList,
-        depth: Int,
+        depth: Int
     ) {
         if (depth > MAX_DEPTH) throw MeshParseException("Fichier 3MF invalide : composants imbriqués à l'infini.")
         val doc = docKey?.let { docs[it] } ?: root
@@ -409,10 +407,13 @@ object ThreeMfParser {
         val types: List<String>,
         val colors: List<String>,
         val densities: List<Double>,
-        val costs: List<Double>,
+        val costs: List<Double>
     )
 
-    private val lenientJson = Json { ignoreUnknownKeys = true; isLenient = true }
+    private val lenientJson = Json {
+        ignoreUnknownKeys = true
+        isLenient = true
+    }
 
     private fun parseProjectSettings(metadata: Map<String, ByteArray>): ProjectSettings {
         // Bambu Studio / OrcaSlicer : JSON
@@ -429,7 +430,7 @@ object ThreeMfParser {
                     types = obj["filament_type"].asStringList(),
                     colors = obj["filament_colour"].asStringList(),
                     densities = obj["filament_density"].asStringList().mapNotNull { it.toDoubleOrNull() },
-                    costs = obj["filament_cost"].asStringList().mapNotNull { it.toDoubleOrNull() },
+                    costs = obj["filament_cost"].asStringList().mapNotNull { it.toDoubleOrNull() }
                 )
             }
         }
@@ -447,7 +448,7 @@ object ThreeMfParser {
                 types = list("filament_type"),
                 colors = list("filament_colour"),
                 densities = list("filament_density").mapNotNull { it.toDoubleOrNull() },
-                costs = list("filament_cost").mapNotNull { it.toDoubleOrNull() },
+                costs = list("filament_cost").mapNotNull { it.toDoubleOrNull() }
             )
         }
         return ProjectSettings(sliceInfoSlicer(metadata), null, emptyList(), emptyList(), emptyList(), emptyList())
@@ -493,7 +494,7 @@ object ThreeMfParser {
     private fun parseSliceInfo(
         bytes: ByteArray?,
         settings: ProjectSettings,
-        gcode: Map<Int, GcodeStats>,
+        gcode: Map<Int, GcodeStats>
     ): List<SlicerPlate> {
         val plates = mutableListOf<SlicerPlate>()
         val doc = bytes?.let { parseDom(it) }
@@ -519,7 +520,7 @@ object ThreeMfParser {
                                     type = c.getAttribute("type").ifBlank { settings.types.getOrNull(idx - 1) ?: "PLA" },
                                     colorHex = c.getAttribute("color").ifBlank { settings.colors.getOrNull(idx - 1) }?.let(::normalizeColor),
                                     grams = grams,
-                                    meters = c.getAttribute("used_m").toDoubleOrNull() ?: 0.0,
+                                    meters = c.getAttribute("used_m").toDoubleOrNull() ?: 0.0
                                 )
                             }
                         }
@@ -536,7 +537,7 @@ object ThreeMfParser {
                     printSeconds = seconds,
                     weightG = weight,
                     filaments = filaments.ifEmpty { fallbackFilaments(weight, settings) },
-                    objectNames = objectNames,
+                    objectNames = objectNames
                 )
             }
         }
@@ -563,12 +564,11 @@ object ThreeMfParser {
         return plates
     }
 
-    private fun fallbackFilaments(grams: Double, settings: ProjectSettings): List<SlicerFilament> =
-        if (grams > 0) {
-            listOf(SlicerFilament(1, settings.types.firstOrNull() ?: "PLA", settings.colors.firstOrNull()?.let(::normalizeColor), grams, 0.0))
-        } else {
-            emptyList()
-        }
+    private fun fallbackFilaments(grams: Double, settings: ProjectSettings): List<SlicerFilament> = if (grams > 0) {
+        listOf(SlicerFilament(1, settings.types.firstOrNull() ?: "PLA", settings.colors.firstOrNull()?.let(::normalizeColor), grams, 0.0))
+    } else {
+        emptyList()
+    }
 
     private fun normalizeColor(raw: String): String? {
         val s = raw.trim().removePrefix("#")

@@ -15,7 +15,7 @@ object Presets {
         MaintenanceItem("Tube PTFE", 5.0, 1000.0),
         MaintenanceItem("Ventilateurs", 15.0, 3000.0),
         MaintenanceItem("Lubrifiant / graisse", 10.0, 2000.0),
-        MaintenanceItem("Hotend", if (premium) 60.0 else 35.0, 3000.0),
+        MaintenanceItem("Hotend", if (premium) 60.0 else 35.0, 3000.0)
     )
 
     val printers: List<Printer> = listOf(
@@ -31,7 +31,7 @@ object Presets {
         Printer(brand = "Elegoo", model = "Centauri Carbon", averagePowerW = 130.0, preheatPowerW = 400.0, preheatMinutes = 4.0, purchasePrice = 299.0, resaleValue = 70.0, lifetimeHours = 4000.0, maintenance = defaultMaintenance(), volumetricFlowMm3s = 11.0, enclosed = true),
         Printer(brand = "Elegoo", model = "Neptune 4 Pro", averagePowerW = 120.0, preheatPowerW = 350.0, preheatMinutes = 4.0, purchasePrice = 259.0, resaleValue = 50.0, lifetimeHours = 3500.0, maintenance = defaultMaintenance(), volumetricFlowMm3s = 9.0),
         Printer(brand = "Anycubic", model = "Kobra 3 Combo", averagePowerW = 120.0, preheatPowerW = 350.0, preheatMinutes = 4.0, purchasePrice = 379.0, resaleValue = 80.0, lifetimeHours = 3500.0, maintenance = defaultMaintenance(), volumetricFlowMm3s = 9.0, multiMaterial = true, purgePerChangeG = 1.2),
-        Printer(brand = "Voron", model = "2.4 (350 mm)", averagePowerW = 220.0, preheatPowerW = 700.0, preheatMinutes = 10.0, purchasePrice = 1500.0, upgradesPrice = 200.0, resaleValue = 500.0, lifetimeHours = 8000.0, maintenance = defaultMaintenance(premium = true), volumetricFlowMm3s = 15.0, enclosed = true),
+        Printer(brand = "Voron", model = "2.4 (350 mm)", averagePowerW = 220.0, preheatPowerW = 700.0, preheatMinutes = 10.0, purchasePrice = 1500.0, upgradesPrice = 200.0, resaleValue = 500.0, lifetimeHours = 8000.0, maintenance = defaultMaintenance(premium = true), volumetricFlowMm3s = 15.0, enclosed = true)
     )
 
     val filaments: List<Filament> = listOf(
@@ -45,6 +45,6 @@ object Presets {
         Filament(brand = "Générique", name = "TPU 95A", type = FilamentType.TPU, colorHex = "#FF2BD6", spoolPrice = 29.99),
         Filament(brand = "Générique", name = "PLA-CF", type = FilamentType.PLA_CF, colorHex = "#2B2B2B", spoolPrice = 29.99),
         Filament(brand = "Générique", name = "PA-CF", type = FilamentType.PA_CF, colorHex = "#333333", spoolPrice = 59.99, spoolWeightG = 750.0),
-        Filament(brand = "Générique", name = "PC", type = FilamentType.PC, colorHex = "#E0F7FA", spoolPrice = 34.99),
+        Filament(brand = "Générique", name = "PC", type = FilamentType.PC, colorHex = "#E0F7FA", spoolPrice = 34.99)
     )
 }
