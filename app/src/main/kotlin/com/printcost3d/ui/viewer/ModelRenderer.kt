@@ -331,7 +331,10 @@ class ModelRenderer : GLSurfaceView.Renderer {
                 float diff = max(dot(n, light), 0.0);
                 float fill = max(dot(n, normalize(vec3(-0.6, -0.2, 0.4))), 0.0) * 0.25;
                 float rim = pow(1.0 - abs(n.z), 2.5);
-                vec3 col = uColor * (0.28 + 0.72 * diff + fill) + uRim * rim * 0.55;
+                // Les filaments très sombres restent lisibles : luminosité minimale de la teinte.
+                float lum = dot(uColor, vec3(0.299, 0.587, 0.114));
+                vec3 base = mix(uColor, vec3(0.42, 0.46, 0.55), clamp((0.32 - lum) / 0.32, 0.0, 1.0) * 0.6);
+                vec3 col = base * (0.28 + 0.72 * diff + fill) + uRim * rim * 0.8;
                 gl_FragColor = vec4(col, 1.0);
             }
         """
