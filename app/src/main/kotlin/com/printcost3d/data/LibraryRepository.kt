@@ -28,13 +28,13 @@ class LibraryRepository @Inject constructor(
     val filaments: Flow<List<Filament>> = filamentDao.observeAll().map { list -> list.mapNotNull { it.toFilament() } }
 
     private fun PrinterEntity.toPrinter(): Printer? = try {
-        json.decodeFromString(Printer.serializer(), this.json).copy(id = id)
+        this@LibraryRepository.json.decodeFromString(Printer.serializer(), this.json).copy(id = id)
     } catch (_: Exception) {
         null
     }
 
     private fun FilamentEntity.toFilament(): Filament? = try {
-        json.decodeFromString(Filament.serializer(), this.json).copy(id = id)
+        this@LibraryRepository.json.decodeFromString(Filament.serializer(), this.json).copy(id = id)
     } catch (_: Exception) {
         null
     }
