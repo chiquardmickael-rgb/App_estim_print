@@ -62,6 +62,10 @@ jobs:
           for f in 1_calcul 1b_apercu_3d 2_resultat 2b_repartition 3_bibliotheque 3b_filaments 4_reglages 4b_prix 5b_projets_apres 6_nouveau_projet; do
             [ -f "shots/$f.png" ] && cp "shots/$f.png" "docs/screenshots/$f.png"
           done
+          rm -rf docs/screenshots/debug
+          if ls shots/ui_missing_*.xml > /dev/null 2>&1; then
+            mkdir -p docs/screenshots/debug && cp shots/ui_missing_*.xml docs/screenshots/debug/
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/screenshots

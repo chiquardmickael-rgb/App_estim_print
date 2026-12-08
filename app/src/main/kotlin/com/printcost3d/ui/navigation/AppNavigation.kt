@@ -1,5 +1,7 @@
 package com.printcost3d.ui.navigation
 
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -97,7 +99,16 @@ fun AppNavigation(pendingImport: PendingImport) {
             }
         }
     ) { padding ->
-        NavHost(nav, startDestination = "quick", modifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding()) {
+        NavHost(
+            nav,
+            startDestination = "quick",
+            modifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding(),
+            // Changement d'onglet instantané : plus réactif et sans état intermédiaire.
+            enterTransition = { EnterTransition.None },
+            exitTransition = { ExitTransition.None },
+            popEnterTransition = { EnterTransition.None },
+            popExitTransition = { ExitTransition.None }
+        ) {
             composable("quick") {
                 EditorScreen(onBack = null, onSavedNavigate = null)
             }
