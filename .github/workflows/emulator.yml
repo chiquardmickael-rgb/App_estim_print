@@ -5,6 +5,9 @@ on:
     branches: ["ccr-*", "claude/**"]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 concurrency:
   group: emulator-${{ github.ref }}
   cancel-in-progress: true
@@ -51,3 +54,17 @@ jobs:
           name: screenshots
           path: shots/
           if-no-files-found: warn
+
+      - name: Enregistrer les captures dans docs/screenshots
+        if: success() && github.event_name != 'pull_request'
+        run: |
+          mkdir -p docs/screenshots
+          for f in 1_calcul 1b_apercu_3d 2_resultat 2b_repartition 3_bibliotheque 3b_filaments 4_reglages 4b_prix 5b_projets_apres 6_nouveau_projet; do
+            [ -f "shots/$f.png" ] && cp "shots/$f.png" "docs/screenshots/$f.png"
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/screenshots
+          if git diff --cached --quiet; then echo "Captures inchangées"; exit 0; fi
+          git commit -m "Captures d'écran automatiques [skip ci]"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

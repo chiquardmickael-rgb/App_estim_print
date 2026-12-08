@@ -26,7 +26,7 @@ déposées dans [`docs/screenshots`](docs/screenshots).
 
 | Calcul rapide | Résultat | Bibliothèque | Réglages |
 |---|---|---|---|
-| ![](docs/screenshots/1_calcul.png) | ![](docs/screenshots/2_resultat.png) | ![](docs/screenshots/3_bibliotheque.png) | ![](docs/screenshots/4_reglages.png) |
+| ![](docs/screenshots/1b_apercu_3d.png) | ![](docs/screenshots/2_resultat.png) | ![](docs/screenshots/3_bibliotheque.png) | ![](docs/screenshots/4_reglages.png) |
 
 ## ✨ Fonctionnalités
 
