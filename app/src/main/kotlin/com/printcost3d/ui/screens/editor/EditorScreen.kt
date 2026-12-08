@@ -137,7 +137,8 @@ fun EditorScreen(
                     quick = viewModel.isQuick,
                     onImport = { picker.launch(MODEL_MIME_TYPES) },
                     onManual = { viewModel.addManualPart() },
-                    onCancel = { viewModel.cancelImport() }
+                    onCancel = { viewModel.cancelImport() },
+                    onSample = { viewModel.importSample(context.packageName) }
                 )
             }
             val selected = state.selectedPart
